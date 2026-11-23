@@ -333,15 +333,15 @@ function App() {
             <Container maxWidth="lg" sx={{ minWidth: 0, px: { xs: 1, sm: 2 }, '& > *': { minWidth: 0, maxWidth: '100%' }, '& .MuiTabs-root': { minWidth: 0 }, '& .MuiTab-root': { minWidth: 0, px: 0.5, fontSize: { xs: 11, sm: 13 }, whiteSpace: 'normal' } }}>
               <Dtpicker />
               <Tabs value={visibleMainTab} onChange={(event, value) => setMainTab(value)} variant="fullWidth">
-                <Tab label="임대료 관리" />
                 <Tab label="계약 정보 관리" />
+                <Tab label="임대료 관리" />
                 <Tab label="세금계산서 관리" />
                 <Tab label="은행내역" />
                 <Tab label="청구서 발송 내역" />
                 {vatManagementEnabled && <Tab label="부가세 관리" />}
               </Tabs>
-              {visibleMainTab === 0 && <Mainbody />}
-              {visibleMainTab === 1 && <ContractManagement />}
+              {visibleMainTab === 0 && <ContractManagement />}
+              {visibleMainTab === 1 && <Mainbody />}
               {visibleMainTab === 2 && <TaxInvoiceManagement />}
               {visibleMainTab === 3 && <BankManagement />}
               {visibleMainTab === 4 && <BillDeliveryHistory />}
@@ -354,7 +354,7 @@ function App() {
             bottom: '10px',
             right: '10px',
           }}>
-            {visibleMainTab === 0 && <SpeedDialBtn />}
+            {visibleMainTab === 1 && <SpeedDialBtn />}
           </Box>
         </Provider>
       </div >

@@ -12,7 +12,7 @@ import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import store from './store';
 import { confirmPay, createData, updateData, GridCss, Numerictotal, NumericFormatCustom, getRenter, getRentbill, TextfileStyle } from './common.js'
-import { TextField, MenuItem, Typography } from '@mui/material';
+import { TextField, MenuItem, Typography, InputAdornment } from '@mui/material';
 import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -255,6 +255,12 @@ function InfoPopup(props) {
             );
         })
     );
+    const arrearsIndex = textValueName.indexOf('arrears_amount');
+    const savedArrears = arrearsIndex >= 0 ? Number(getbill[arrearsIndex] || 0) : 0;
+    const updateSavedArrears = (amount) => {
+        if (arrearsIndex < 0) return;
+        setGetbill(current => current.map((value, index) => index === arrearsIndex ? amount : value));
+    };
     const internalNoteIndex = textValueName.indexOf('internal_note');
     const internalNoteEditable = title === '계약정보' || title === '임차인추가';
     const internalNoteField = (internalNoteEditable || title === '청구서생성' || title === '수납하기') && (
@@ -285,7 +291,12 @@ function InfoPopup(props) {
         </Grid>
     );
     function TotalComponents() {
-        if (paymentView) return <Grid item xs={12}>
+        if (paymentView || title === '청구서생성') return <Grid item xs={12}>
+            <TextField fullWidth size="small" label="이전 미납금 · 참고용" value={savedArrears.toLocaleString('ko-KR')}
+                InputProps={{ readOnly: true, endAdornment: <InputAdornment position="end">원</InputAdornment> }}
+                inputProps={{ style: { textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' } }}
+                helperText="새 청구서는 직전 청구서의 이전 미납금과 미수납 당월 금액을 자동 이월합니다. 저장 후 수정은 청구서 미리보기/발송에서 가능합니다. 당월 청구 합계에는 포함되지 않습니다."
+                sx={{ mb: 2, '& .MuiOutlinedInput-root': { bgcolor: '#fff8e8' } }} />
             <Box sx={{ p: 2.5, bgcolor: '#edf4fc', border: '1px solid #d4e4f5', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                 <Box><Typography fontWeight={700}>당월 청구 합계</Typography><Typography variant="caption" color="text.secondary">입력 금액 합계 · 이전 미납금 제외</Typography></Box>
                 <Typography sx={{ fontSize: { xs: 26, sm: 32 }, fontWeight: 800, color: '#174b82' }}>{Number(total).toLocaleString('ko-KR')}원</Typography>
@@ -420,11 +431,13 @@ function InfoPopup(props) {
                         {(title === '청구서생성' || title === '수납하기') && (
                             <Grid item xs={12} sx={paymentView ? { mt: 1, borderTop: '1px solid #e3e8ef' } : undefined}>
                             {paymentView && <Typography fontWeight={700} sx={{ mb: 1 }}>청구서 발송 및 관리</Typography>}
+                            <Box sx={paymentView ? { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: 1.5, alignItems: 'start', '& > .MuiBox-root': { my: 0, minWidth: 0 }, '& > .MuiBox-root > .MuiButton-root': { width: '100%', minHeight: 48, px: 1, fontSize: { xs: 12, sm: 14 }, whiteSpace: 'normal' }, '& .MuiTypography-caption': { mt: 0.75 } } : undefined}>
                             <DeleteBill renter={renter} period={state.chgMonth.value.slice(0, 7)} onBusy={setDeletionBusy} onDeleted={() => {
                                 setBillDeleted(true);
                                 store.dispatch(reset(state.chgMonth.value));
                             }} />
-                            <BillDelivery key={`${renter}-${state.chgMonth.value}`} renter={renter} period={state.chgMonth.value} note={textValueName.indexOf('etc') >= 0 ? String(getbill[textValueName.indexOf('etc')] || '') : undefined} /></Grid>
+                            <BillDelivery onArrearsSaved={updateSavedArrears} key={`${renter}-${state.chgMonth.value}`} renter={renter} period={state.chgMonth.value} note={textValueName.indexOf('etc') >= 0 ? String(getbill[textValueName.indexOf('etc')] || '') : undefined} />
+                            </Box></Grid>
                         )}
                     </Grid>
                 </Box>
