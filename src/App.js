@@ -36,6 +36,7 @@ import TaxInvoiceManagement from './components/TaxInvoiceManagement';
 import Dtpicker from './components/Dtpicker';
 import VatManagement from './components/VatManagement';
 import BankManagement from './components/BankManagement';
+import ContractManagement from './components/ContractManagement';
 import BillDeliveryHistory from './components/BillDeliveryHistory';
 const apiUrl =process.env.REACT_APP_API_URL
 const environmentLabel = process.env.REACT_APP_ENV_LABEL
@@ -69,7 +70,7 @@ function App() {
   const [popTitle, setpopTitle] = useState();
   const [PopContent, setPopContent] = useState();
   const [mainTab, setMainTab] = useState(0);
-  const visibleMainTab = !vatManagementEnabled && mainTab > 3 ? 0 : mainTab;
+  const visibleMainTab = !vatManagementEnabled && mainTab > 4 ? 0 : mainTab;
   // const [mode, setMode] = useState('loginCheck');
   const [mode, setMode] = useState('loginCheck');
   const prevState = useRef(store.getState());
@@ -333,16 +334,18 @@ function App() {
               <Dtpicker />
               <Tabs value={visibleMainTab} onChange={(event, value) => setMainTab(value)} variant="fullWidth">
                 <Tab label="임대료 관리" />
+                <Tab label="계약 정보 관리" />
                 <Tab label="세금계산서 관리" />
                 <Tab label="은행내역" />
                 <Tab label="청구서 발송 내역" />
                 {vatManagementEnabled && <Tab label="부가세 관리" />}
               </Tabs>
               {visibleMainTab === 0 && <Mainbody />}
-              {visibleMainTab === 1 && <TaxInvoiceManagement />}
-              {visibleMainTab === 2 && <BankManagement />}
-              {visibleMainTab === 3 && <BillDeliveryHistory />}
-              {vatManagementEnabled && visibleMainTab === 4 && <VatManagement />}
+              {visibleMainTab === 1 && <ContractManagement />}
+              {visibleMainTab === 2 && <TaxInvoiceManagement />}
+              {visibleMainTab === 3 && <BankManagement />}
+              {visibleMainTab === 4 && <BillDeliveryHistory />}
+              {vatManagementEnabled && visibleMainTab === 5 && <VatManagement />}
             </Container>
           </React.Fragment>
           <Box sx={{

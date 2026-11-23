@@ -255,6 +255,19 @@ function InfoPopup(props) {
             );
         })
     );
+    const internalNoteIndex = textValueName.indexOf('internal_note');
+    const internalNoteEditable = title === '계약정보' || title === '임차인추가';
+    const internalNoteField = (internalNoteEditable || title === '청구서생성' || title === '수납하기') && (
+        <Grid item xs={12}>
+            <Box sx={{ p: 2, bgcolor: '#fff8e8', border: '1px solid #f0d9a6', borderRadius: 2 }}>
+                <TextField fullWidth multiline minRows={2} size="small" label="관리자 전용 비고"
+                    name="internal_note" value={internalNoteIndex >= 0 ? getbill[internalNoteIndex] || '' : ''}
+                    disabled={internalNoteIndex < 0} InputProps={{ readOnly: !internalNoteEditable }} onChange={internalNoteEditable ? texthandleChange(internalNoteIndex) : undefined}
+                    inputProps={{ maxLength: 2000 }}
+                    helperText={internalNoteEditable ? '거래처별 관리자 메모입니다. 계약정보 저장 시 반영되며 거래처 발송·엑셀에는 표시되지 않습니다.' : '계약정보에 저장된 관리자 전용 비고입니다. 작성·수정은 계약정보에서 할 수 있습니다. 거래처 청구서에는 표시되지 않습니다.'} />
+            </Box>
+        </Grid>
+    );
     const deliveryIndex = textValueName.indexOf('bill_delivery_method');
     const deliveryField = (title === '계약정보' || title === '임차인추가') && (
         <Grid item xs={12} sx={GridCss}>
@@ -398,6 +411,7 @@ function InfoPopup(props) {
                         {paymentView && <Grid item xs={12}><Typography sx={{ pt: 1, fontWeight: 700 }}>청구 금액 <Typography component="span" variant="caption" color="text.secondary">단위: 원</Typography></Typography></Grid>}
                         {extractedValues}
                         {deliveryField}
+                        {internalNoteField}
                         <Grid item xs={12} >
                             <Divider variant="middle" orientation="horizontal" sx={{ margin: '10px' }} />
                         </Grid>
