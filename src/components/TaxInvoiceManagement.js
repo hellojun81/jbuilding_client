@@ -1,3 +1,4 @@
+import TaxAutomationSettings from './TaxAutomationSettings';
 import CountSummary from './CountSummary';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -123,7 +124,7 @@ export default function TaxInvoiceManagement() {
       if (Number(result.failedCount || 0) > 0) {
         setError(result.message || '일부 문서 발행에 실패했습니다.');
       } else {
-        alert(result.message || '일괄 발행이 완료되었습니다.');
+        alert((result.message || '일괄 발행이 완료되었습니다.') + (result.notification?.status === 'submitted' ? '\n관리자 카카오 안내가 접수되었습니다.' : ['unknown','unconfigured'].includes(result.notification?.status) ? '\n관리자 카카오 안내 결과를 설정 화면에서 확인해 주세요.' : ''));
       }
       setSelected([]);
       setRefreshKey((value) => value + 1);
@@ -136,6 +137,7 @@ export default function TaxInvoiceManagement() {
 
   return (
     <Box sx={{ mt: 3, mb: 10 }}>
+      <TaxAutomationSettings />
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 2 }}>
         <Typography variant="h6">{year}년 {month}월 세금계산서</Typography>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
